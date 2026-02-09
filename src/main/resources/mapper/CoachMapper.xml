@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.careercoach.booking.mapper.CoachMapper">
+
+    <resultMap id="BaseResultMap" type="com.careercoach.booking.domain.entity.Coach">
+        <id column="id" property="id"/>
+        <result column="external_id" property="externalId"/>
+        <result column="name" property="name"/>
+        <result column="email" property="email"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO coaches (external_id, name, email)
+        VALUES (#{externalId}, #{name}, #{email})
+    </insert>
+
+    <update id="updateById">
+        UPDATE coaches
+        SET name = #{name}, email = #{email}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectByExternalId" resultMap="BaseResultMap">
+        SELECT id, external_id, name, email, created_at, updated_at
+        FROM coaches
+        WHERE external_id = #{externalId}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT id, external_id, name, email, created_at, updated_at
+        FROM coaches
+        WHERE id = #{id}
+    </select>
+</mapper>

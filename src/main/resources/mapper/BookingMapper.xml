@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.careercoach.booking.mapper.BookingMapper">
+
+    <resultMap id="BaseResultMap" type="com.careercoach.booking.domain.entity.Booking">
+        <id column="id" property="id"/>
+        <result column="external_booking_id" property="externalBookingId"/>
+        <result column="external_booking_uid" property="externalBookingUid"/>
+        <result column="user_id" property="userId"/>
+        <result column="coach_id" property="coachId"/>
+        <result column="status" property="status" typeHandler="com.careercoach.booking.mapper.BookingStatusTypeHandler"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="booking_url" property="bookingUrl"/>
+        <result column="cancel_url" property="cancelUrl"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <resultMap id="WithCoachResultMap" type="com.careercoach.booking.domain.entity.Booking" extends="BaseResultMap">
+        <result column="coach_name" property="coachName"/>
+        <result column="user_user_id" property="userUserId"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bookings (external_booking_id, external_booking_uid, user_id, coach_id, status, start_time,
+                             end_time, booking_url, cancel_url)
+        VALUES (#{externalBookingId}, #{externalBookingUid}, #{userId}, #{coachId},
+                #{status, typeHandler=com.careercoach.booking.mapper.BookingStatusTypeHandler},
+                #{startTime}, #{endTime}, #{bookingUrl}, #{cancelUrl})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE bookings
+        SET status = #{status, typeHandler=com.careercoach.booking.mapper.BookingStatusTypeHandler},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectByExternalBookingId" resultMap="BaseResultMap">
+        SELECT id, external_booking_id, external_booking_uid, user_id, coach_id, status,
+               start_time, end_time, booking_url, cancel_url, created_at, updated_at
+        FROM bookings
+        WHERE external_booking_id = #{externalBookingId}
+    </select>
+
+    <select id="selectByExternalBookingUid" resultMap="BaseResultMap">
+        SELECT id, external_booking_id, external_booking_uid, user_id, coach_id, status,
+               start_time, end_time, booking_url, cancel_url, created_at, updated_at
+        FROM bookings
+        WHERE external_booking_uid = #{uid}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT id, external_booking_id, external_booking_uid, user_id, coach_id, status,
+               start_time, end_time, booking_url, cancel_url, created_at, updated_at
+        FROM bookings
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultMap="WithCoachResultMap">
+        SELECT b.id, b.external_booking_id, b.external_booking_uid, b.user_id, b.coach_id, b.status,
+               b.start_time, b.end_time, b.booking_url, b.cancel_url, b.created_at, b.updated_at,
+               c.name AS coach_name, u.user_id AS user_user_id
+        FROM bookings b
+                 LEFT JOIN coaches c ON b.coach_id = c.id
+                 JOIN users u ON b.user_id = u.id
+        WHERE u.user_id = #{userId}
+        ORDER BY b.start_time DESC
+    </select>
+
+    <select id="selectByIdAndUserId" resultMap="WithCoachResultMap">
+        SELECT b.id, b.external_booking_id, b.external_booking_uid, b.user_id, b.coach_id, b.status,
+               b.start_time, b.end_time, b.booking_url, b.cancel_url, b.created_at, b.updated_at,
+               c.name AS coach_name, u.user_id AS user_user_id
+        FROM bookings b
+                 LEFT JOIN coaches c ON b.coach_id = c.id
+                 JOIN users u ON b.user_id = u.id
+        WHERE (b.id = #{bookingId} OR b.external_booking_id = #{bookingId})
+          AND u.user_id = #{userId}
+    </select>
+</mapper>

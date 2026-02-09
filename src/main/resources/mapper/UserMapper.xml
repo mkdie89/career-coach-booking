@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.careercoach.booking.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="com.careercoach.booking.domain.entity.User">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="email" property="email"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (user_id, name, email)
+        VALUES (#{userId}, #{name}, #{email})
+    </insert>
+
+    <update id="updateById">
+        UPDATE users
+        SET name = #{name}, email = #{email}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT id, user_id, name, email, created_at, updated_at
+        FROM users
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectByEmail" resultMap="BaseResultMap">
+        SELECT id, user_id, name, email, created_at, updated_at
+        FROM users
+        WHERE email = #{email}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT id, user_id, name, email, created_at, updated_at
+        FROM users
+        WHERE id = #{id}
+    </select>
+</mapper>
